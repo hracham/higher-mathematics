@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Դասական հավանականության բաշխումներ</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#ffffff; --text:#162033; --muted:#667085; --border:#e4e9f1;
+  --accent:#5b6df6; --shadow:0 12px 35px rgba(40,55,95,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,Segoe UI,Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 10% 0%,rgba(91,109,246,.10),transparent 26%),
+    radial-gradient(circle at 92% 4%,rgba(236,114,91,.09),transparent 24%),
+    var(--bg);
+}
+.app{max-width:1160px;margin:24px auto;padding:0 14px 36px}
+.hero{
+  background:linear-gradient(135deg,#fff,#fbfbff);
+  border:1px solid var(--border);border-radius:24px;padding:22px 24px;margin-bottom:14px;
+  box-shadow:var(--shadow)
+}
+.hero h1{margin:0 0 7px;font-size:29px;letter-spacing:-.5px}
+.hero p{margin:0;color:var(--muted);line-height:1.5}
+.heroTop{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.langSwitch{display:flex;gap:6px;flex:0 0 auto}
+.langSwitch button{
+  border:1px solid var(--border);background:#fff;color:#475467;padding:7px 10px;border-radius:999px;
+  font-size:12px;font-weight:800;cursor:pointer
+}
+.langSwitch button.active{background:var(--text);color:#fff;border-color:var(--text)}
+.toolbar{
+  display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;
+  margin:14px 0;
+}
+.selectBox{background:#fff;border:1px solid var(--border);border-radius:17px;padding:12px 14px}
+.selectBox label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+select{
+  width:100%;border:0;background:transparent;color:var(--text);font-size:17px;font-weight:800;
+  outline:none;padding:4px 0
+}
+.seg{display:flex;gap:7px;flex-wrap:wrap}
+.seg button{
+  border:1px solid var(--border);background:#fff;color:#475467;padding:10px 13px;border-radius:999px;
+  font-weight:800;cursor:pointer
+}
+.seg button.active{background:linear-gradient(135deg,var(--accent),#8c7cf6);color:#fff;border-color:transparent}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow)
+}
+.controls{padding:18px}
+.formula{
+  background:#fafbfe;border:1px solid var(--border);border-radius:16px;padding:14px 10px;
+  text-align:center;font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;
+  font-size:22px;line-height:1.6;overflow-x:auto;margin-bottom:15px
+}
+.formula math{font-size:1.08em;margin:auto;white-space:nowrap}
+@media(max-width:520px){.formula{font-size:19px;padding:12px 8px}.formula math{font-size:1em}}
+.meta{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px;font-size:13px;color:var(--muted)}
+.meta strong{color:var(--text)}
+.ctrl{margin-bottom:17px}
+.ctrlHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px;font-weight:800}
+.val{background:#f0f2ff;color:#4f58c9;border-radius:999px;padding:4px 9px;min-width:74px;text-align:center}
+input[type=range]{width:100%;height:30px;accent-color:var(--accent)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.stat{background:#f8fafc;border:1px solid var(--border);border-radius:13px;padding:11px;text-align:center;color:var(--muted);font-size:12px}
+.stat b{display:block;color:var(--text);font-size:18px;margin-top:3px}
+.note{margin-top:10px;background:#f8fafc;border-radius:13px;padding:11px;color:#596579;font-size:13px;line-height:1.5}
+.reset{
+  width:100%;margin-top:12px;border:1px solid var(--border);background:#fff;border-radius:11px;padding:9px;
+  font-weight:800;color:#475467;cursor:pointer
+}
+.chartCard{padding:16px;min-width:0}
+.chartTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:7px}
+.title{font-size:19px;font-weight:900}.subtle{font-size:12px;color:var(--muted);text-align:right}
+canvas{width:100%;height:500px;background:linear-gradient(180deg,#fff,#fcfdff);border-radius:14px;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+.catalog{
+  margin-top:14px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:16px 18px
+}
+.catalog h3{margin:0 0 9px;font-size:16px}
+.pills{display:flex;gap:7px;flex-wrap:wrap}
+.pill{padding:7px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid var(--border);background:#fafbfc}
+@media(max-width:850px){
+  .app{margin-top:10px;padding:0 10px 24px}
+  .heroTop{gap:10px}.langSwitch button{padding:6px 9px;font-size:11px}
+  .hero{padding:17px;border-radius:17px}.hero h1{font-size:22px}
+  .toolbar{grid-template-columns:1fr}.seg{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}
+  .grid{grid-template-columns:1fr}
+  .card{border-radius:17px}.controls,.chartCard{padding:14px}
+  canvas{height:390px}
+  .chartTop{flex-direction:column}.subtle{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="hero">
+    <div class="heroTop">
+      <div>
+        <h1 id="heroTitle">Դասական հավանականության բաշխումներ</h1>
+        <p id="heroText">Ինտերակտիվ ուսումնական գործիք՝ դասական հավանականության բաշխումների ուսումնասիրման և համեմատման համար։ Յուրաքանչյուր բաշխման համար ներկայացված են նրա հավանականության կամ խտության ֆունկցիան, հիմնական պարամետրերը, մաթեմատիկական սպասումը, դիսպերսիան և գրաֆիկական տեսքը։</p>
+      </div>
+      <div class="langSwitch" aria-label="Language">
+        <button id="hyBtn" class="active" type="button">Հայ</button>
+        <button id="enBtn" type="button">EN</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="selectBox">
+      <label id="distributionLabel">Բաշխում</label>
+      <select id="distSelect"></select>
+    </div>
+    <div class="seg">
+      <button id="allBtn" class="active">Բոլորը</button>
+      <button id="discBtn">Դիսկրետ</button>
+      <button id="contBtn">Անընդհատ</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card controls">
+      <div class="formula" id="formula"></div>
+      <div class="meta"><span id="kind"></span><span id="support"></span></div>
+      <div id="sliders"></div>
+      <div class="stats">
+        <div class="stat">E[X]<b id="mean">—</b></div>
+        <div class="stat">Var(X)<b id="variance">—</b></div>
+      </div>
+      <div class="note" id="note"></div>
+      <button class="reset" id="resetBtn" type="button"><span id="resetText">Վերականգնել սկզբնական արժեքները</span></button>
+    </section>
+
+    <section class="card chartCard">
+      <div class="chartTop">
+        <div>
+          <div class="title" id="chartTitle"></div>
+          <div class="subtle" id="chartSubtitle"></div>
+        </div>
+        <div class="subtle" id="scaleText"></div>
+      </div>
+      <canvas id="chart" width="950" height="500"></canvas>
+      <div class="legend">
+        <span><span class="dot" id="seriesDot"></span><span id="legendDistribution">բաշխում</span></span>
+        <span><span class="dot" style="background:#273241"></span><span id="legendMean">մաթ. սպասում</span></span>
+      </div>
+    </section>
+  </div>
+
+  <section class="catalog">
+    <h3 id="catalogTitle">Ներառված բաշխումները</h3>
+    <div class="pills" id="catalog"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const palette = ['#5b6df6','#ec795b','#2fa879','#9a67ea','#e6a23c','#2d9cdb','#d95f8d','#7b8a3e','#8b5cf6','#f28c28'];
+
+let lang='hy';
+
+const ui = {
+  hy:{
+    title:'Դասական հավանականության բաշխումներ',
+    intro:'Ինտերակտիվ ուսումնական գործիք՝ դասական հավանականության բաշխումների ուսումնասիրման և համեմատման համար։ Յուրաքանչյուր բաշխման համար ներկայացված են նրա հավանականության կամ խտության ֆունկցիան, հիմնական պարամետրերը, մաթեմատիկական սպասումը, դիսպերսիան և գրաֆիկական տեսքը։',
+    distribution:'Բաշխում', all:'Բոլորը', discrete:'Դիսկրետ', continuous:'Անընդհատ',
+    pmf:'Հավանականության զանգվածային ֆունկցիա', pdf:'Խտության ֆունկցիա',
+    reset:'Վերականգնել սկզբնական արժեքները',
+    legendDistribution:'բաշխում', legendMean:'մաթ. սպասում',
+    catalog:'Ներառված բաշխումները',
+    scale:'հարմարեցված կայուն մասշտաբ',
+    none:'չկա'
+  },
+  en:{
+    title:'Classical Probability Distributions',
+    intro:'An interactive educational tool for studying and comparing classical probability distributions. For each distribution, the probability mass or density function, principal parameters, expected value, variance, and graphical form are presented.',
+    distribution:'Distribution', all:'All', discrete:'Discrete', continuous:'Continuous',
+    pmf:'Probability mass function', pdf:'Probability density function',
+    reset:'Reset to default values',
+    legendDistribution:'distribution', legendMean:'expected value',
+    catalog:'Included distributions',
+    scale:'fixed display scale',
+    none:'undefined'
+  }
+};
+
+const local = {
+  bernoulli:{
+    hy:{name:'Բեռնուլի', note:'Մեկ փորձ՝ երկու հնարավոր ելքով՝ հաջողություն կամ անհաջողություն։'},
+    en:{name:'Bernoulli', note:'A single trial with two possible outcomes: success or failure.'}
+  },
+  discreteUniform:{
+    hy:{name:'Դիսկրետ հավասարաչափ', note:'Թույլատրելի բոլոր արժեքներն ունեն նույն հավանականությունը։'},
+    en:{name:'Discrete Uniform', note:'All admissible values have equal probability.'}
+  },
+  binomial:{
+    hy:{name:'Բինոմական', note:'n անկախ Բեռնուլիի փորձերում հաջողությունների քանակը։'},
+    en:{name:'Binomial', note:'The number of successes in n independent Bernoulli trials.'}
+  },
+  geometric:{
+    hy:{name:'Երկրաչափական', note:'Փորձերի քանակը մինչև առաջին հաջողությունը։'},
+    en:{name:'Geometric', note:'The number of trials required to obtain the first success.'}
+  },
+  negbin:{
+    hy:{name:'Բացասական բինոմական (Պասկալ)', note:'Փորձերի քանակը մինչև r-րդ հաջողությունը։'},
+    en:{name:'Negative Binomial (Pascal)', note:'The number of trials required to obtain the r-th success.'}
+  },
+  hypergeo:{
+    hy:{name:'Հիպերերկրաչափական', note:'Ընտրություն վերջավոր բազմությունից՝ առանց վերադարձի։', support:'ընտրություն առանց վերադարձի'},
+    en:{name:'Hypergeometric', note:'Sampling from a finite population without replacement.', support:'sampling without replacement'}
+  },
+  poisson:{
+    hy:{name:'Պուասոն', note:'Դեպքերի քանակը ֆիքսված ժամանակային կամ տարածական միջակայքում։'},
+    en:{name:'Poisson', note:'The number of events occurring in a fixed time or spatial interval.'}
+  },
+  compoisson:{
+    hy:{name:'Կոնվեյ–Մաքսվել–Պուասոն (COM-Poisson)', note:'Պուասոնի բաշխման ընդհանրացում․ ν=1 դեպքում ստացվում է սովորական Պուասոնի բաշխումը։'},
+    en:{name:'Conway–Maxwell–Poisson (COM-Poisson)', note:'A generalization of the Poisson distribution; ν=1 gives the ordinary Poisson distribution.'}
+  },
+  uniform:{
+    hy:{name:'Հավասարաչափ', note:'Միջակայքում հավանականությունը բաշխված է հաստատուն խտությամբ։'},
+    en:{name:'Uniform', note:'Probability is distributed with constant density over the interval.'}
+  },
+  exponential:{
+    hy:{name:'Էքսպոնենցիալ', note:'Հաճախ նկարագրում է սպասման ժամանակը մինչև հաջորդ Պուասոնի դեպքը։'},
+    en:{name:'Exponential', note:'Often models the waiting time until the next event in a Poisson process.'}
+  },
+  normal:{
+    hy:{name:'Նորմալ (Գաուսյան)', note:'μ-ը որոշում է կենտրոնը, իսկ σ-ն՝ բաշխման լայնությունը։'},
+    en:{name:'Normal (Gaussian)', note:'μ determines the center, while σ controls the spread.'}
+  },
+  gamma:{
+    hy:{name:'Գամմա', note:'Այստեղ β-ն ինտենսիվության (rate) պարամետրն է։ Էրլանգի բաշխումը Գամմայի հատուկ դեպքն է, երբ α-ն ամբողջ թիվ է։'},
+    en:{name:'Gamma', note:'Here β is the rate parameter. The Erlang distribution is the special case in which α is an integer.'}
+  },
+  beta:{
+    hy:{name:'Բետա', note:'Հարմար է [0,1] միջակայքի հավանականությունների և բաժինների մոդելավորման համար։'},
+    en:{name:'Beta', note:'Useful for modeling probabilities and proportions on the interval [0,1].'}
+  },
+  chisq:{
+    hy:{name:'Խի-քառակուսի (χ²)', note:'Ստացվում է անկախ ստանդարտ նորմալ պատահական մեծությունների քառակուսիների գումարից։'},
+    en:{name:'Chi-square (χ²)', note:'Arises as the sum of squares of independent standard normal random variables.'}
+  },
+  student:{
+    hy:{name:'Ստյուդենտի t', note:'Դասական բաշխում՝ հատկապես փոքր ընտրանքներում միջինի վերաբերյալ վիճակագրական եզրակացությունների համար։'},
+    en:{name:'Student t', note:'A classical distribution for inference about a mean, especially with small samples.'}
+  },
+  fdist:{
+    hy:{name:'F (Ֆիշեր–Սնեդեկոր)', note:'Օգտագործվում է դիսպերսիաների հարաբերությունների համեմատման և ANOVA-ի խնդիրներում։'},
+    en:{name:'F (Fisher–Snedecor)', note:'Used for comparing variance ratios and in analysis of variance (ANOVA).'}
+  },
+  cauchy:{
+    hy:{name:'Կոշի', note:'Ծանր պոչերով բաշխում․ մաթեմատիկական սպասումն ու դիսպերսիան սահմանված չեն։'},
+    en:{name:'Cauchy', note:'A heavy-tailed distribution whose expected value and variance are undefined.'}
+  },
+  weibull:{
+    hy:{name:'Վեյբուլ', note:'Լայնորեն կիրառվում է հուսալիության, խափանումների և կյանքի տևողության մոդելներում։'},
+    en:{name:'Weibull', note:'Widely used in reliability, failure-time, and lifetime models.'}
+  },
+  laplace:{
+    hy:{name:'Լապլաս', note:'Նորմալ բաշխման համեմատ ունի ավելի սուր կենտրոն և ավելի ծանր պոչեր։'},
+    en:{name:'Laplace', note:'Compared with the normal distribution, it has a sharper center and heavier tails.'}
+  },
+  lognormal:{
+    hy:{name:'Լոգնորմալ', note:'Եթե ln(X)-ը նորմալ բաշխված է, ապա X-ը լոգնորմալ բաշխված է։'},
+    en:{name:'Lognormal', note:'If ln(X) is normally distributed, then X is lognormally distributed.'}
+  }
+};
+
+function loc(key,field){
+  return (local[key] && local[key][lang] && local[key][lang][field]) || defs[key][field];
+}
+
+function gamma(z){
+  const p=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.6150291621406,12.507343278686905,-0.13857109526572012,9.984369578019571e-6,1.5056327351493116e-7];
+  if(z<0.5) return Math.PI/(Math.sin(Math.PI*z)*gamma(1-z));
+  z-=1; let x=p[0]; for(let i=1;i<p.length;i++) x+=p[i]/(z+i);
+  const t=z+7.5; return Math.sqrt(2*Math.PI)*Math.pow(t,z+0.5)*Math.exp(-t)*x;
+}
+function logChoose(n,k){
+  if(k<0||k>n) return -Infinity;
+  k=Math.min(k,n-k); let s=0;
+  for(let i=1;i<=k;i++) s+=Math.log(n-k+i)-Math.log(i);
+  return s;
+}
+function betaFn(a,b){ return gamma(a)*gamma(b)/gamma(a+b); }
+
+const defs = {
+  bernoulli:{
+    name:'Bernoulli', type:'discrete', support:'X∈{0,1}', color:palette[0],
+    formula:`<math display="block"><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><msup><mi>p</mi><mi>k</mi></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mn>1</mn><mo>−</mo><mi>k</mi></mrow></msup><mo>,</mo><mspace width="1em"/><mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn></math>`,
+    params:[['p','p',0.005,0.995,0.005,0.5]],
+    mean:p=>p.p, variance:p=>p.p*(1-p.p),
+    note:'Մեկ փորձ՝ հաջողություն կամ անհաջողություն։',
+    pmf:(k,p)=>k===1?p.p:(k===0?1-p.p:0)
+  },
+  discreteUniform:{
+    name:'Discrete Uniform', type:'discrete', support:'X∈{1,…,n}', color:palette[1],
+    formula:`<math display="block"><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo>,</mo><mspace width="1em"/><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>n</mi></math>`,
+    params:[['n','n',2,30,1,10]],
+    mean:p=>(p.n+1)/2, variance:p=>(p.n*p.n-1)/12,
+    note:'Բոլոր արժեքները հավասար հավանական են։',
+    pmf:(k,p)=>(k>=1&&k<=p.n)?1/p.n:0
+  },
+  binomial:{
+    name:'Binomial', type:'discrete', support:'X∈{0,…,n}', color:palette[2],
+    formula:`<math display="block"><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><msubsup><mi>C</mi><mi>n</mi><mi>k</mi></msubsup><msup><mi>p</mi><mi>k</mi></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msup></math>`,
+    params:[['n','n',1,50,1,20],['p','p',0.005,0.995,0.005,0.5]],
+    mean:p=>p.n*p.p, variance:p=>p.n*p.p*(1-p.p),
+    note:'n անկախ Bernoulli փորձերում հաջողությունների քանակը։',
+    pmf:(k,p)=>Math.exp(logChoose(p.n,k)+k*Math.log(p.p)+(p.n-k)*Math.log(1-p.p))
+  },
+  geometric:{
+    name:'Geometric', type:'discrete', support:'X=1,2,…', color:palette[3],
+    formula:`<math display="block"><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>p</mi></math>`,
+    params:[['p','p',0.02,0.98,0.005,0.2]],
+    mean:p=>1/p.p, variance:p=>(1-p.p)/(p.p*p.p),
+    note:'Առաջին հաջողությանը հասնելու համար անհրաժեշտ փորձերի քանակը։',
+    pmf:(k,p)=>k>=1?Math.pow(1-p.p,k-1)*p.p:0
+  },
+  negbin:{
+    name:'Negative Binomial (Pascal)', type:'discrete', support:'X=r,r+1,…', color:palette[4],
+    formula:`<math display="block"><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><msubsup><mi>C</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msubsup><msup><mi>p</mi><mi>r</mi></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><mrow><mi>k</mi><mo>−</mo><mi>r</mi></mrow></msup></math>`,
+    params:[['r','r',1,12,1,3],['p','p',0.05,0.95,0.005,0.4]],
+    mean:p=>p.r/p.p, variance:p=>p.r*(1-p.p)/(p.p*p.p),
+    note:'r-րդ հաջողությանը հասնելու համար անհրաժեշտ փորձերի քանակը։',
+    pmf:(k,p)=>k>=p.r?Math.exp(logChoose(k-1,p.r-1)+p.r*Math.log(p.p)+(k-p.r)*Math.log(1-p.p)):0
+  },
+  hypergeo:{
+    name:'Hypergeometric', type:'discrete', support:'առանց վերադարձի ընտրություն', color:palette[5],
+    formula:`<math display="block"><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msubsup><mi>C</mi><mi>K</mi><mi>k</mi></msubsup><msubsup><mi>C</mi><mrow><mi>N</mi><mo>−</mo><mi>K</mi></mrow><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></msubsup></mrow><msubsup><mi>C</mi><mi>N</mi><mi>n</mi></msubsup></mfrac></math>`,
+    params:[['N','N',10,100,1,50],['K','K',1,40,1,20],['n','n',1,30,1,10]],
+    normalize:p=>{p.K=Math.min(p.K,p.N);p.n=Math.min(p.n,p.N);return p},
+    mean:p=>p.n*p.K/p.N,
+    variance:p=>p.n*(p.K/p.N)*(1-p.K/p.N)*((p.N-p.n)/(p.N-1||1)),
+    note:'Վերջավոր բազմությունից ընտրություն առանց վերադարձի։',
+    pmf:(k,p)=>{
+      if(k<0||k>p.K||p.n-k<0||p.n-k>p.N-p.K) return 0;
+      return Math.exp(logChoose(p.K,k)+logChoose(p.N-p.K,p.n-k)-logChoose(p.N,p.n));
+    }
+  },
+  poisson:{
+    name:'Poisson', type:'discrete', support:'X=0,1,2,…', color:palette[6],
+    formula:`<math display="block"><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi></mrow></msup><mfrac><msup><mi>λ</mi><mi>k</mi></msup><mrow><mi>k</mi><mo>!</mo></mrow></mfrac></math>`,
+    params:[['λ','lambda',0.1,20,0.005,5]],
+    mean:p=>p.lambda, variance:p=>p.lambda,
+    note:'Դեպքերի քանակ ֆիքսված ժամանակում/տարածքում։',
+    pmf:(k,p)=>Math.exp(-p.lambda+k*Math.log(p.lambda)-Math.log(gamma(k+1)))
+  },
+  compoisson:{
+    name:'COM-Poisson', type:'discrete', support:'X=0,1,2,…', color:palette[7],
+    formula:`<math display="block"><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>)</mo><mo>=</mo><mfrac><msup><mi>λ</mi><mi>k</mi></msup><mrow><msup><mrow><mo>(</mo><mi>k</mi><mo>!</mo><mo>)</mo></mrow><mi>ν</mi></msup><mi>Z</mi><mo>(</mo><mi>λ</mi><mo>,</mo><mi>ν</mi><mo>)</mo></mrow></mfrac></math>`,
+    params:[['λ','lambda',0.2,7,0.005,5],['ν','nu',0.5,2.5,0.005,1]],
+    prepare:p=>{
+      let ws=[1],sum=1,w=1;
+      for(let k=1;k<350;k++){
+        w*=p.lambda/Math.pow(k,p.nu);
+        ws.push(w); sum+=w;
+        if(k>120 && w/sum<1e-14) break;
+      }
+      p._probs=ws.map(v=>v/sum);
+      return p;
+    },
+    mean:p=>p._probs.reduce((s,q,k)=>s+k*q,0),
+    variance:p=>{const m=p._probs.reduce((s,q,k)=>s+k*q,0);return p._probs.reduce((s,q,k)=>s+k*k*q,0)-m*m},
+    note:'Poisson-ի ընդհանրացում․ ν=1 դեպքում ստացվում է Poisson։',
+    pmf:(k,p)=>p._probs[k]||0
+  },
+
+  uniform:{
+    name:'Uniform', type:'continuous', support:'a≤X≤b', color:palette[0],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>b</mi><mo>−</mo><mi>a</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>a</mi><mo>≤</mo><mi>x</mi><mo>≤</mo><mi>b</mi></math>`,
+    params:[['a','a',-8,5,0.005,-3],['b','b',-2,10,0.005,5]],
+    normalize:p=>{if(p.b-p.a<1)p.b=p.a+1;return p},
+    mean:p=>(p.a+p.b)/2, variance:p=>Math.pow(p.b-p.a,2)/12,
+    note:'Միջակայքի բոլոր ենթամիջակայքները հավասարաչափ են կշռվում ըստ երկարության։',
+    pdf:(x,p)=>(x>=p.a&&x<=p.b)?1/(p.b-p.a):0
+  },
+  exponential:{
+    name:'Exponential', type:'continuous', support:'X≥0', color:palette[1],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>λ</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi><mi>x</mi></mrow></msup><mo>,</mo><mspace width="1em"/><mi>x</mi><mo>≥</mo><mn>0</mn></math>`,
+    params:[['λ','lambda',0.05,1,0.005,0.3]],
+    mean:p=>1/p.lambda, variance:p=>1/(p.lambda*p.lambda),
+    note:'Սպասման ժամանակ մինչև հաջորդ Poisson դեպքը։',
+    pdf:(x,p)=>x>=0?p.lambda*Math.exp(-p.lambda*x):0
+  },
+  normal:{
+    name:'Normal (Gaussian)', type:'continuous', support:'X∈ℝ', color:palette[2],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>σ</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><msup><mi>e</mi><mrow><mo>−</mo><mfrac><msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac></mrow></msup></math>`,
+    params:[['μ','mu',-10,10,0.005,0],['σ','sigma',0.5,5,0.005,2]],
+    mean:p=>p.mu, variance:p=>p.sigma*p.sigma,
+    note:'μ-ը տեղափոխում է աջ/ձախ, σ-ն կառավարում է լայնությունը։',
+    pdf:(x,p)=>Math.exp(-0.5*Math.pow((x-p.mu)/p.sigma,2))/(p.sigma*Math.sqrt(2*Math.PI))
+  },
+  gamma:{
+    name:'Gamma', type:'continuous', support:'X>0', color:palette[3],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><msup><mi>β</mi><mi>α</mi></msup><mrow><mi>Γ</mi><mo>(</mo><mi>α</mi><mo>)</mo></mrow></mfrac><msup><mi>x</mi><mrow><mi>α</mi><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>β</mi><mi>x</mi></mrow></msup></math>`,
+    params:[['α','alpha',1,8,0.005,3],['β','beta',0.2,1.5,0.005,0.7]],
+    mean:p=>p.alpha/p.beta, variance:p=>p.alpha/(p.beta*p.beta),
+    note:'Այստեղ β-ն rate պարամետրն է։ Erlang-ը Gamma-ի հատուկ դեպքն է, երբ α-ն ամբողջ թիվ է։',
+    pdf:(x,p)=>x>0?Math.pow(p.beta,p.alpha)/gamma(p.alpha)*Math.pow(x,p.alpha-1)*Math.exp(-p.beta*x):0
+  },
+  beta:{
+    name:'Beta', type:'continuous', support:'0<X<1', color:palette[4],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msup><mi>x</mi><mrow><mi>α</mi><mo>−</mo><mn>1</mn></mrow></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo>)</mo></mrow><mrow><mi>β</mi><mo>−</mo><mn>1</mn></mrow></msup></mrow><mrow><mi>B</mi><mo>(</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo>)</mo></mrow></mfrac></math>`,
+    params:[['α','alpha',1,8,0.005,2],['β','beta',1,8,0.005,5]],
+    mean:p=>p.alpha/(p.alpha+p.beta),
+    variance:p=>p.alpha*p.beta/(Math.pow(p.alpha+p.beta,2)*(p.alpha+p.beta+1)),
+    note:'Օգտագործվում է [0,1] միջակայքի հավանականությունների և բաժինների համար։',
+    pdf:(x,p)=>(x>0&&x<1)?Math.pow(x,p.alpha-1)*Math.pow(1-x,p.beta-1)/betaFn(p.alpha,p.beta):0
+  },
+  chisq:{
+    name:'Chi-square (χ²)', type:'continuous', support:'X>0', color:palette[5],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msup><mi>x</mi><mrow><mfrac><mi>k</mi><mn>2</mn></mfrac><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>e</mi><mrow><mo>−</mo><mfrac><mi>x</mi><mn>2</mn></mfrac></mrow></msup></mrow><mrow><msup><mn>2</mn><mfrac><mi>k</mi><mn>2</mn></mfrac></msup><mi>Γ</mi><mo>(</mo><mfrac><mi>k</mi><mn>2</mn></mfrac><mo>)</mo></mrow></mfrac></math>`,
+    params:[['k','k',1,20,1,5]],
+    mean:p=>p.k, variance:p=>2*p.k,
+    note:'Ստացվում է անկախ ստանդարտ նորմալների քառակուսիների գումարից։',
+    pdf:(x,p)=>x>0?Math.pow(x,p.k/2-1)*Math.exp(-x/2)/(Math.pow(2,p.k/2)*gamma(p.k/2)):0
+  },
+  student:{
+    name:'Student t', type:'continuous', support:'X∈ℝ', color:palette[6],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>Γ</mi><mo>(</mo><mfrac><mrow><mi>ν</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac><mo>)</mo></mrow><mrow><msqrt><mrow><mi>ν</mi><mi>π</mi></mrow></msqrt><mi>Γ</mi><mo>(</mo><mfrac><mi>ν</mi><mn>2</mn></mfrac><mo>)</mo></mrow></mfrac><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mi>ν</mi></mfrac><mo>)</mo></mrow><mrow><mo>−</mo><mfrac><mrow><mi>ν</mi><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac></mrow></msup></math>`,
+    params:[['ν','nu',1,30,1,5]],
+    mean:p=>p.nu>1?0:NaN, variance:p=>p.nu>2?p.nu/(p.nu-2):Infinity,
+    note:'Փոքր ընտրանքների միջինի վերաբերյալ եզրակացությունների դասական բաշխում։',
+    pdf:(x,p)=>gamma((p.nu+1)/2)/(Math.sqrt(p.nu*Math.PI)*gamma(p.nu/2))*Math.pow(1+x*x/p.nu,-(p.nu+1)/2)
+  },
+  fdist:{
+    name:'F (Fisher–Snedecor)', type:'continuous', support:'X>0', color:palette[7],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mrow><msup><mfrac><msub><mi>d</mi><mn>1</mn></msub><msub><mi>d</mi><mn>2</mn></msub></mfrac><mfrac><msub><mi>d</mi><mn>1</mn></msub><mn>2</mn></mfrac></msup><msup><mi>x</mi><mrow><mfrac><msub><mi>d</mi><mn>1</mn></msub><mn>2</mn></mfrac><mo>−</mo><mn>1</mn></mrow></msup></mrow><mrow><mi>B</mi><mo>(</mo><mfrac><msub><mi>d</mi><mn>1</mn></msub><mn>2</mn></mfrac><mo>,</mo><mfrac><msub><mi>d</mi><mn>2</mn></msub><mn>2</mn></mfrac><mo>)</mo></mrow></mfrac><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><msub><mi>d</mi><mn>1</mn></msub><mi>x</mi></mrow><msub><mi>d</mi><mn>2</mn></msub></mfrac><mo>)</mo></mrow><mrow><mo>−</mo><mfrac><mrow><msub><mi>d</mi><mn>1</mn></msub><mo>+</mo><msub><mi>d</mi><mn>2</mn></msub></mrow><mn>2</mn></mfrac></mrow></msup></math>`,
+    params:[['d₁','d1',2,20,1,5],['d₂','d2',3,30,1,10]],
+    mean:p=>p.d2>2?p.d2/(p.d2-2):Infinity,
+    variance:p=>p.d2>4?2*p.d2*p.d2*(p.d1+p.d2-2)/(p.d1*Math.pow(p.d2-2,2)*(p.d2-4)):Infinity,
+    note:'Դիսպերսիաների հարաբերությունների և ANOVA-ի դասական բաշխում։',
+    pdf:(x,p)=>{
+      if(x<=0)return 0;
+      const a=p.d1/2,b=p.d2/2;
+      return Math.pow(p.d1/p.d2,a)*Math.pow(x,a-1)/betaFn(a,b)*Math.pow(1+p.d1*x/p.d2,-(a+b));
+    }
+  },
+  cauchy:{
+    name:'Cauchy', type:'continuous', support:'X∈ℝ', color:palette[8],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>π</mi><mi>γ</mi><mo>[</mo><mn>1</mn><mo>+</mo><msup><mrow><mo>(</mo><mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub></mrow><mi>γ</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo></mrow></mfrac></math>`,
+    params:[['x₀','x0',-5,5,0.005,0],['γ','gamma',0.7,5,0.005,1]],
+    mean:p=>NaN, variance:p=>NaN,
+    note:'Ծանր պոչերով բաշխում․ մաթ. սպասումն ու դիսպերսիան գոյություն չունեն։',
+    pdf:(x,p)=>1/(Math.PI*p.gamma*(1+Math.pow((x-p.x0)/p.gamma,2)))
+  },
+  weibull:{
+    name:'Weibull', type:'continuous', support:'X≥0', color:palette[9],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mi>k</mi><mi>λ</mi></mfrac><msup><mrow><mo>(</mo><mfrac><mi>x</mi><mi>λ</mi></mfrac><mo>)</mo></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msup><msup><mi>e</mi><mrow><mo>−</mo><msup><mrow><mo>(</mo><mfrac><mi>x</mi><mi>λ</mi></mfrac><mo>)</mo></mrow><mi>k</mi></msup></mrow></msup></math>`,
+    params:[['k','k',1,4,0.005,2],['λ','lambda',1,5,0.005,3]],
+    mean:p=>p.lambda*gamma(1+1/p.k),
+    variance:p=>p.lambda*p.lambda*(gamma(1+2/p.k)-Math.pow(gamma(1+1/p.k),2)),
+    note:'Հաճախ կիրառվում է հուսալիության և կյանքի տևողության մոդելներում։',
+    pdf:(x,p)=>x>=0?(p.k/p.lambda)*Math.pow(x/p.lambda,p.k-1)*Math.exp(-Math.pow(x/p.lambda,p.k)):0
+  },
+  laplace:{
+    name:'Laplace', type:'continuous', support:'X∈ℝ', color:palette[0],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>b</mi></mrow></mfrac><msup><mi>e</mi><mrow><mo>−</mo><mfrac><mrow><mo>|</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo>|</mo></mrow><mi>b</mi></mfrac></mrow></msup></math>`,
+    params:[['μ','mu',-8,8,0.005,0],['b','b',0.5,5,0.005,2]],
+    mean:p=>p.mu, variance:p=>2*p.b*p.b,
+    note:'Նորմալից ավելի սուր կենտրոն և ավելի ծանր պոչեր ունի։',
+    pdf:(x,p)=>Math.exp(-Math.abs(x-p.mu)/p.b)/(2*p.b)
+  },
+  lognormal:{
+    name:'Lognormal', type:'continuous', support:'X>0', color:palette[1],
+    formula:`<math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>x</mi><mi>σ</mi><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></mfrac><msup><mi>e</mi><mrow><mo>−</mo><mfrac><msup><mrow><mo>(</mo><mi>ln</mi><mi>x</mi><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>2</mn></msup><mrow><mn>2</mn><msup><mi>σ</mi><mn>2</mn></msup></mrow></mfrac></mrow></msup></math>`,
+    params:[['μ','mu',-1,2,0.005,0.5],['σ','sigma',0.3,1.5,0.005,0.7]],
+    mean:p=>Math.exp(p.mu+p.sigma*p.sigma/2),
+    variance:p=>(Math.exp(p.sigma*p.sigma)-1)*Math.exp(2*p.mu+p.sigma*p.sigma),
+    note:'Եթե ln(X)-ը նորմալ է, ապա X-ը lognormal է։',
+    pdf:(x,p)=>x>0?Math.exp(-Math.pow(Math.log(x)-p.mu,2)/(2*p.sigma*p.sigma))/(x*p.sigma*Math.sqrt(2*Math.PI)):0
+  }
+};
+
+const order = Object.keys(defs);
+let filter='all', current='bernoulli', state={};
+
+function fmt(v){
+  if(Number.isNaN(v)) return ui[lang].none;
+  if(!Number.isFinite(v)) return '∞';
+  const a=Math.abs(v);
+  if(a>=1000) return v.toExponential(2);
+  return v.toFixed(3);
+}
+function paramsFor(key){
+  const d=defs[key], p={};
+  d.params.forEach(([lab,name,min,max,step,def])=>{p[name]=(state[key]&&state[key][name]!==undefined)?state[key][name]:def});
+  if(d.normalize) d.normalize(p);
+  if(d.prepare) d.prepare(p);
+  return p;
+}
+function refreshSelect(){
+  const sel=$('distSelect'); sel.innerHTML='';
+  order.forEach(k=>{
+    const d=defs[k];
+    if(filter!=='all'&&d.type!==filter) return;
+    const o=document.createElement('option'); o.value=k; o.textContent=loc(k,'name'); sel.appendChild(o);
+  });
+  if(![...sel.options].some(o=>o.value===current)) current=sel.options[0].value;
+  sel.value=current;
+}
+function makeSliders(){
+  const d=defs[current], p=paramsFor(current), box=$('sliders'); box.innerHTML='';
+  d.params.forEach(([lab,name,min,max,step])=>{
+    const wrap=document.createElement('div'); wrap.className='ctrl';
+    wrap.innerHTML=`<div class="ctrlHead"><span>${lab}</span><span class="val" id="v_${name}"></span></div><input type="range" min="${min}" max="${max}" step="${step}" value="${p[name]}" data-param="${name}">`;
+    box.appendChild(wrap);
+  });
+  box.querySelectorAll('input[type=range]').forEach(inp=>inp.addEventListener('input',()=>{
+    if(!state[current]) state[current]={};
+    state[current][inp.dataset.param]=+inp.value;
+    render(false);
+  }));
+}
+function setColor(c){
+  document.documentElement.style.setProperty('--accent',c);
+  $('seriesDot').style.background=c;
+}
+function sampleMax(f,xmin,xmax,n=800){
+  let m=0;
+  for(let i=0;i<=n;i++){
+    const x=xmin+(xmax-xmin)*i/n;
+    const y=f(x);
+    if(Number.isFinite(y)&&y>m) m=y;
+  }
+  return m;
+}
+function discreteRange(key,p,m,v){
+  const sd = Number.isFinite(v) ? Math.sqrt(Math.max(v,0)) : 0;
+  let xmin=0, xmax=10;
+
+  if(key==='bernoulli'){
+    xmin=-0.5; xmax=1.5;
+  } else if(key==='discreteUniform'){
+    xmin=0.5; xmax=p.n+0.5;
+  } else if(key==='binomial'){
+    xmin=-0.5; xmax=p.n+0.5;
+  } else if(key==='hypergeo'){
+    const lo=Math.max(0,p.n-(p.N-p.K));
+    const hi=Math.min(p.n,p.K);
+    xmin=lo-0.5; xmax=hi+0.5;
+  } else if(key==='geometric'){
+    xmin=0.5;
+    xmax=Math.max(8.5, Math.ceil(m+4*sd)+0.5);
+    xmax=Math.min(120.5,xmax);
+  } else if(key==='negbin'){
+    xmin=p.r-0.5;
+    xmax=Math.max(p.r+6.5, Math.ceil(m+4*sd)+0.5);
+    xmax=Math.min(140.5,xmax);
+  } else if(key==='poisson'){
+    xmin=-0.5;
+    xmax=Math.max(10.5, Math.ceil(m+4*sd)+0.5);
+    xmax=Math.min(100.5,xmax);
+  } else if(key==='compoisson'){
+    let cum=0, q=0;
+    for(let k=0;k<p._probs.length;k++){ cum+=p._probs[k]; q=k; if(cum>0.9995) break; }
+    xmin=-0.5;
+    xmax=Math.max(10.5, q+0.5, Math.ceil(m+4*sd)+0.5);
+    xmax=Math.min(140.5,xmax);
+  }
+
+  let maxP=0;
+  for(let k=Math.max(0,Math.floor(xmin)); k<=Math.floor(xmax); k++){
+    const q = defs[key].pmf(k,p) || 0;
+    if(q>maxP) maxP=q;
+  }
+  let ymax = Math.max(0.1, maxP*1.25);
+  ymax = Math.min(1, ymax);
+  return {xmin,xmax,ymin:0,ymax};
+}
+function getParamBounds(def, paramName){
+  for(const row of def.params){
+    const [, name, min, max] = row;
+    if(name===paramName) return {min, max};
+  }
+  return null;
+}
+function continuousRange(key,p,m,v){
+  const sd = Number.isFinite(v) ? Math.sqrt(Math.max(v,0)) : 1;
+  let xmin=-10, xmax=10;
+  const def = defs[key];
+
+  if(key==='uniform'){
+    const w=p.b-p.a; xmin=p.a-0.25*w; xmax=p.b+0.25*w;
+  } else if(key==='exponential'){
+    xmin=0; xmax=Math.max(6, 6/p.lambda, m+4.5*sd);
+  } else if(key==='normal'){
+    const b = getParamBounds(def,'mu');
+    xmin=b.min-4.5*p.sigma; xmax=b.max+4.5*p.sigma;
+  } else if(key==='gamma'){
+    xmin=0; xmax=Math.max(6, m+4.5*sd);
+  } else if(key==='beta'){
+    xmin=0; xmax=1;
+  } else if(key==='chisq'){
+    xmin=0; xmax=Math.max(6, m+4.5*sd);
+  } else if(key==='student'){
+    const r = Number.isFinite(sd)?Math.max(4, 4.5*sd):8;
+    xmin=-r; xmax=r;
+  } else if(key==='fdist'){
+    xmin=0; xmax=Number.isFinite(v)?Math.max(4,m+4.5*sd):Math.max(8,m*3||8);
+  } else if(key==='cauchy'){
+    const b = getParamBounds(def,'x0');
+    xmin=b.min-8*p.gamma; xmax=b.max+8*p.gamma;
+  } else if(key==='weibull'){
+    xmin=0; xmax=Math.max(4, m+4.5*sd);
+  } else if(key==='laplace'){
+    const b = getParamBounds(def,'mu');
+    xmin=b.min-7*p.b; xmax=b.max+7*p.b;
+  } else if(key==='lognormal'){
+    xmin=0; xmax=Math.max(4, m+4.5*sd);
+  }
+
+  const pdf = x=>defs[key].pdf(x,p);
+  let ymax = sampleMax(pdf,xmin,xmax,800);
+  if(!Number.isFinite(ymax) || ymax<=0) ymax=1;
+  ymax*=1.15;
+  return {xmin,xmax,ymin:0,ymax};
+}
+const STABLE_RANGES = {
+  bernoulli:       {xmin:-0.5, xmax:1.5,   ymin:0, ymax:1.02},
+  discreteUniform: {xmin:0.5,  xmax:30.5,  ymin:0, ymax:0.35},
+  binomial:        {xmin:-0.5, xmax:50.5,  ymin:0, ymax:0.38},
+  geometric:       {xmin:0.5,  xmax:80.5,  ymin:0, ymax:1.02},
+  negbin:          {xmin:0.5,  xmax:180.5, ymin:0, ymax:0.45},
+  hypergeo:        {xmin:-0.5, xmax:30.5,  ymin:0, ymax:0.45},
+  poisson:         {xmin:-0.5, xmax:40.5,  ymin:0, ymax:0.34},
+  compoisson:      {xmin:-0.5, xmax:70.5,  ymin:0, ymax:0.42},
+
+  uniform:         {xmin:-10,  xmax:12,    ymin:0, ymax:0.80},
+  exponential:     {xmin:0,    xmax:80,    ymin:0, ymax:1.02},
+  normal:          {xmin:-30,  xmax:30,    ymin:0, ymax:0.32},
+  gamma:           {xmin:0,    xmax:60,    ymin:0, ymax:1.20},
+  beta:            {xmin:0,    xmax:1,     ymin:0, ymax:2.60},
+  chisq:           {xmin:0,    xmax:50,    ymin:0, ymax:0.28},
+  student:         {xmin:-10,  xmax:10,    ymin:0, ymax:0.36},
+  fdist:           {xmin:0,    xmax:12,    ymin:0, ymax:0.75},
+  cauchy:          {xmin:-40,  xmax:40,    ymin:0, ymax:0.30},
+  weibull:         {xmin:0,    xmax:25,    ymin:0, ymax:1.05},
+  laplace:         {xmin:-40,  xmax:40,    ymin:0, ymax:0.80},
+  lognormal:       {xmin:0,    xmax:80,    ymin:0, ymax:0.90}
+};
+
+function rangeFor(key,p,m,v){
+  return {...STABLE_RANGES[key]};
+}
+function render(rebuild=true){
+  const d=defs[current];
+  if(rebuild) makeSliders();
+  const p=paramsFor(current);
+  if(!state[current]) state[current]={};
+  Object.assign(state[current],p);
+
+  $('formula').innerHTML=d.formula;
+  $('kind').innerHTML=`<strong>${d.type==='discrete'?ui[lang].discrete:ui[lang].continuous}</strong>`;
+  $('support').textContent=loc(current,'support');
+  $('note').textContent=loc(current,'note');
+  $('chartTitle').textContent=loc(current,'name');
+  $('chartSubtitle').textContent=d.type==='discrete' ? ui[lang].pmf : ui[lang].pdf;
+  setColor(d.color);
+
+  d.params.forEach(([lab,name])=>{
+    const e=$('v_'+name);
+    if(e) e.textContent = Number.isInteger(p[name]) ? String(p[name]) : p[name].toFixed(3);
+  });
+
+  const m=d.mean(p), v=d.variance(p), rg=rangeFor(current,p,m,v);
+  $('mean').textContent=fmt(m);
+  $('variance').textContent=fmt(v);
+  $('scaleText').textContent=`${ui[lang].scale}: x: ${fmt(rg.xmin)}…${fmt(rg.xmax)}, y: ${fmt(rg.ymin)}…${fmt(rg.ymax)}`;
+  draw(d,p,m,rg);
+}
+function axes(cv,rg,d){
+  const {xmin,xmax,ymin,ymax}=rg, c=cv.getContext('2d'), W=cv.width,H=cv.height, L=66,R=22,T=25,B=50, PW=W-L-R, PH=H-T-B;
+  c.clearRect(0,0,W,H); c.font='12px Segoe UI,Arial';
+
+  const yTickCount = 6;
+  for(let i=0;i<=yTickCount;i++){
+    const val=ymin+(ymax-ymin)*i/yTickCount, y=H-B-PH*i/yTickCount;
+    c.strokeStyle=i===0?'#cbd2dc':'#e9edf3'; c.lineWidth=i===0?1.4:1;
+    c.beginPath(); c.moveTo(L,y); c.lineTo(W-R,y); c.stroke();
+    c.fillStyle='#6b7280'; c.textAlign='right'; c.textBaseline='middle';
+    c.fillText((Math.round(val*100)/100).toString(),L-8,y);
+  }
+
+  let ticks=[];
+  if(d.type==='discrete'){
+    const lo=Math.ceil(xmin), hi=Math.floor(xmax), n=hi-lo+1;
+    if(n<=12){
+      for(let k=lo;k<=hi;k++) ticks.push(k);
+    } else if(n<=25){
+      for(let k=lo;k<=hi;k+=2) ticks.push(k);
+      if(ticks[ticks.length-1]!==hi) ticks.push(hi);
+    } else {
+      const step=Math.max(2, Math.round(n/10));
+      for(let k=lo;k<=hi;k+=step) ticks.push(k);
+      if(ticks[ticks.length-1]!==hi) ticks.push(hi);
+    }
+  } else {
+    const count=10;
+    for(let i=0;i<=count;i++) ticks.push(xmin+(xmax-xmin)*i/count);
+  }
+
+  ticks.forEach(val=>{
+    const x=L+(val-xmin)/(xmax-xmin)*PW;
+    c.strokeStyle='#edf1f7'; c.lineWidth=1;
+    c.beginPath(); c.moveTo(x,T); c.lineTo(x,H-B); c.stroke();
+
+    c.fillStyle='#6b7280'; c.textAlign='center'; c.textBaseline='top';
+    const txt=d.type==='discrete' ? String(Math.round(val)) : (Math.round(val*100)/100).toString();
+    c.fillText(txt,x,H-B+10);
+  });
+
+  c.strokeStyle='#2f3744'; c.lineWidth=1.3;
+  c.beginPath(); c.moveTo(L,T); c.lineTo(L,H-B); c.lineTo(W-R,H-B); c.stroke();
+  return {c,W,H,L,R,T,B,PW,PH,xmin,xmax,ymin,ymax};
+}
+function X(a,x){ return a.L+(x-a.xmin)/(a.xmax-a.xmin)*a.PW; }
+function Y(a,y){ return a.H-a.B-(y-a.ymin)/(a.ymax-a.ymin)*a.PH; }
+function meanLine(a,m){
+  if(!Number.isFinite(m)||m<a.xmin||m>a.xmax) return;
+  const x=X(a,m), c=a.c;
+  c.save(); c.setLineDash([6,5]); c.strokeStyle='#273241'; c.lineWidth=1.6;
+  c.beginPath(); c.moveTo(x,a.T); c.lineTo(x,a.H-a.B); c.stroke(); c.restore();
+  c.fillStyle='#273241'; c.font='bold 12px Segoe UI,Arial'; c.textAlign='center'; c.textBaseline='top';
+  c.fillText(`E[X]=${fmt(m)}`,x,a.T+4);
+}
+function draw(d,p,m,rg){
+  const cv=$('chart'), a=axes(cv,rg,d), c=a.c, color=d.color;
+  if(d.type==='discrete'){
+    const lo=Math.ceil(a.xmin), hi=Math.floor(a.xmax), count=Math.max(1,hi-lo+1);
+    const unit=a.PW/count, bw=Math.max(6,Math.min(30,unit*.76));
+    const grad=c.createLinearGradient(0,a.T,0,a.H-a.B); grad.addColorStop(0,color); grad.addColorStop(1,color+'CC');
+    for(let k=lo;k<=hi;k++){
+      let q=d.pmf(k,p); if(!Number.isFinite(q)||q<0) q=0; q=Math.min(q,a.ymax);
+      const h=(q-a.ymin)/(a.ymax-a.ymin)*a.PH, x=X(a,k)-bw/2, y=a.H-a.B-h;
+      c.fillStyle=grad; c.fillRect(x,y,bw,h);
+    }
+  } else {
+    c.strokeStyle=color; c.lineWidth=3.6; c.beginPath();
+    const N=750;
+    for(let i=0;i<=N;i++){
+      const x=a.xmin+(a.xmax-a.xmin)*i/N;
+      let y=d.pdf(x,p); if(!Number.isFinite(y)||y<0) y=0; y=Math.min(y,a.ymax);
+      const px=X(a,x), py=Y(a,y); if(i===0) c.moveTo(px,py); else c.lineTo(px,py);
+    }
+    c.stroke();
+  }
+  meanLine(a,m);
+}
+function choose(k){ current=k; refreshSelect(); makeSliders(); render(false); }
+$('distSelect').addEventListener('change',e=>choose(e.target.value));
+
+function setFilter(f){
+  filter=f;
+  $('allBtn').classList.toggle('active',f==='all');
+  $('discBtn').classList.toggle('active',f==='discrete');
+  $('contBtn').classList.toggle('active',f==='continuous');
+  refreshSelect(); choose(current);
+}
+$('allBtn').onclick=()=>setFilter('all');
+$('discBtn').onclick=()=>setFilter('discrete');
+$('contBtn').onclick=()=>setFilter('continuous');
+$('resetBtn').onclick=()=>{ delete state[current]; makeSliders(); render(false); };
+
+function refreshCatalog(){
+  const cat=$('catalog');
+  cat.innerHTML='';
+  order.forEach(k=>{
+    const s=document.createElement('span');
+    s.className='pill';
+    s.textContent=loc(k,'name');
+    cat.appendChild(s);
+  });
+}
+function applyLanguage(){
+  document.documentElement.lang=lang;
+  document.title=ui[lang].title;
+  $('heroTitle').textContent=ui[lang].title;
+  $('heroText').textContent=ui[lang].intro;
+  $('distributionLabel').textContent=ui[lang].distribution;
+  $('allBtn').textContent=ui[lang].all;
+  $('discBtn').textContent=ui[lang].discrete;
+  $('contBtn').textContent=ui[lang].continuous;
+  $('resetText').textContent=ui[lang].reset;
+  $('legendDistribution').textContent=ui[lang].legendDistribution;
+  $('legendMean').textContent=ui[lang].legendMean;
+  $('catalogTitle').textContent=ui[lang].catalog;
+  $('hyBtn').classList.toggle('active',lang==='hy');
+  $('enBtn').classList.toggle('active',lang==='en');
+  refreshSelect();
+  refreshCatalog();
+  render(true);
+}
+$('hyBtn').onclick=()=>{lang='hy'; applyLanguage();};
+$('enBtn').onclick=()=>{lang='en'; applyLanguage();};
+
+applyLanguage();
+})();
+</script>
+</body>
+</html>
