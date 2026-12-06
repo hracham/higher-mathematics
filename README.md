@@ -4,6 +4,8 @@
 
 Բարձրագույն մաթեմատիկայի ուսումնական նյութերի և ինտերակտիվ գործիքների հավաքածու՝ հատկապես մեքենայական ուսուցման մաթեմատիկական հիմքերի ուսումնասիրության համար։
 
+Նախագիծը ստեղծվել է կրթական նպատակներով՝ նպաստելու մաթեմատիկայի խորացված ուսումնասիրությանը, տեսական գիտելիքների գործնական կիրառմանը և ապագայում մասնագիտացված ուսումնական կենտրոնի ձևավորմանը։
+
 **Հիմնական ուղղությունները**
 
 - Գծային հանրահաշիվ
@@ -16,6 +18,8 @@
 ## English
 
 A collection of higher mathematics learning resources and interactive tools, with an emphasis on the mathematical foundations of machine learning.
+
+This educational initiative aims to support in-depth mathematical learning, the practical application of theoretical knowledge, and the future development of a specialized education center.
 
 **Main topics**
 
